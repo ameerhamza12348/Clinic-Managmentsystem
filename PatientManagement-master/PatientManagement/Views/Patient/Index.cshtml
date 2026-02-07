@@ -1,0 +1,342 @@
+﻿@model IEnumerable<PatientManagement.Models.Patient>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<style>
+    .main-div{
+        margin-top: 50px;
+    }
+</style>
+<div class="relative main-div min-h-screen bg-slate-950 text-slate-200 selection:bg-cyan-500 selection:text-white pb-20 overflow-hidden">
+
+    <div class="fixed inset-0 pointer-events-none">
+        <div class="absolute top-[-20%] left-[20%] w-[500px] h-[500px] bg-purple-600/10 rounded-full mix-blend-screen filter blur-[120px]"></div>
+        <div class="absolute bottom-[-20%] right-[10%] w-[600px] h-[600px] bg-cyan-600/10 rounded-full mix-blend-screen filter blur-[120px]"></div>
+    </div>
+
+    <div class="relative z-10 container mx-auto px-4 py-12 max-w-7xl">
+
+        <div class="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
+            <div>
+                <h2 class="text-4xl font-bold tracking-tight text-white mb-2">
+                    Patient <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Directory</span>
+                </h2>
+                <p class="text-slate-400 text-sm">Manage records, prescriptions, and history.</p>
+            </div>
+
+            <a href="/Patient/Create"
+               class="group relative inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl text-white font-semibold shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40 hover:-translate-y-0.5 transition-all duration-300">
+                <i data-lucide="circle-plus" class="w-5 h-5 group-hover:rotate-90 transition-transform"></i>
+                <span>Register Patient</span>
+            </a>
+        </div>
+
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 mb-8 flex flex-wrap items-center justify-between gap-4 shadow-2xl">
+
+            <div class="relative w-full md:w-96 group">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i data-lucide="search" class="h-5 w-5 text-slate-400 group-focus-within:text-cyan-400 transition-colors"></i>
+                </div>
+
+                <input type="text"
+                       id="searchInput"
+                       onkeyup="filterPatients()"
+                       placeholder="Search by name, phone..."
+                       class="block w-full rounded-xl border-0 bg-slate-900/50 py-3 pl-10 pr-10 text-slate-200 placeholder:text-slate-500 focus:ring-2 focus:ring-cyan-500/50 transition-all shadow-inner" />
+
+                <button type="button"
+                        id="clearSearchBtn"
+                        onclick="clearSearch()"
+                        class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-white hidden transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="text-xs text-slate-500 font-mono">
+                LIVE DATABASE CONNECTION • <span class="text-emerald-400">ACTIVE</span>
+            </div>
+        </div>
+
+        <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+            <div class="overflow-x-auto">
+                <table id="patientsTable" class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-white/5 border-b border-white/10 text-xs uppercase tracking-wider text-slate-400 font-medium">
+                            <th class="px-6 py-4">Patient Name</th>
+                            <th class="px-6 py-4">Contact</th>
+                            <th class="px-6 py-4">Location</th>
+                            <th class="px-6 py-4 text-center">Controls</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTableBody" class="divide-y divide-white/5 text-sm text-slate-300">
+                        @foreach (var patient in Model)
+                        {
+                            <tr class="patient-row hover:bg-white/5 transition-colors group" id="patient-row-@patient.Id">
+                                <td class="px-6 py-4 font-medium text-white">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center text-xs font-bold text-slate-300 border border-white/10">
+                                            @patient.Name.Substring(0, 1).ToUpper()
+                                        </div>
+                                        @patient.Name
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 font-mono text-cyan-300/80">
+                                    @patient.Mobile
+                                </td>
+                                <td class="px-6 py-4 text-slate-400">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="map-pin" class="w-3 h-3 text-slate-600"></i>
+                                        @patient.Address
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="/Patient/Details/@patient.Id"
+                                           class="p-2 rounded-lg text-blue-400 hover:bg-blue-500/10 hover:text-blue-300 transition-all"
+                                           title="View Details">
+                                            <i data-lucide="eye" class="w-4 h-4"></i>
+                                        </a>
+                                        <a href="/Patient/Edit/@patient.Id"
+                                           class="p-2 rounded-lg text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 transition-all"
+                                           title="Edit Record">
+                                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                                        </a>
+                                        <button onclick="openPatientDeleteModal(@patient.Id, '@patient.Name')"
+                                                class="p-2 rounded-lg text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-all"
+                                                title="Delete Record">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="px-6 py-4 border-t border-white/10 flex items-center justify-between bg-white/5">
+                <div class="text-xs text-slate-500">
+                    Showing records from local index
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="prevPageBtn"
+                            onclick="changePage(currentPage - 1)"
+                            disabled
+                            class="flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        Prev
+                    </button>
+
+                    <span id="pageInfo" class="text-sm font-mono text-cyan-400 bg-cyan-900/20 px-3 py-1 rounded border border-cyan-500/20">
+                        Loading...
+                    </span>
+
+                    <button id="nextPageBtn"
+                            onclick="changePage(currentPage + 1)"
+                            disabled
+                            class="flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 hover:bg-white/10 hover:text-white">
+                        Next
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="patientDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center backdrop-blur-sm bg-black/60 transition-all duration-300">
+    <div class="relative bg-slate-900 border border-white/10 rounded-2xl shadow-2xl p-8 w-full max-w-md transform scale-100 transition-transform">
+
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-rose-900/30 text-rose-500 mb-6 ring-1 ring-rose-500/20">
+            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+
+        <h3 class="text-xl font-bold text-center text-white mb-2">Delete Record?</h3>
+        <p id="patientModalText" class="text-center text-slate-400 mb-8 text-sm leading-relaxed">
+            Are you sure you want to delete? This action cannot be undone.
+        </p>
+
+        <div class="grid grid-cols-2 gap-4">
+            <button onclick="closePatientDeleteModal()"
+                    class="w-full py-2.5 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 transition-colors font-medium text-sm">
+                Cancel
+            </button>
+            <button onclick="confirmPatientDelete()"
+                    class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/20 transition-all font-medium text-sm">
+                Yes, Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="toastSuccess" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300">
+    <div class="bg-emerald-900/90 border border-emerald-500/30 text-emerald-100 px-6 py-4 rounded-xl shadow-[0_0_30px_rgba(16,185,129,0.2)] backdrop-blur-md flex items-center gap-3">
+        <div class="bg-emerald-500/20 p-1 rounded-full">
+            <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+        </div>
+        <span class="font-medium text-sm">Patient deleted successfully.</span>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedPatientId = null;
+
+        function openPatientDeleteModal(id, name) {
+            selectedPatientId = id;
+            document.getElementById("patientModalText").textContent = `Are you sure you want to delete patient: "${name}"?`;
+            document.getElementById("patientDeleteModal").classList.remove("hidden");
+            document.getElementById("patientDeleteModal").classList.add("flex");
+        }
+
+        function closePatientDeleteModal() {
+            selectedPatientId = null;
+            document.getElementById("patientDeleteModal").classList.add("hidden");
+            document.getElementById("patientDeleteModal").classList.remove("flex");
+        }
+
+        async function confirmPatientDelete() {
+            if (!selectedPatientId) return;
+
+            try {
+                const response = await fetch(`/Patient/DeleteAjax/${selectedPatientId}`, {
+                    method: 'DELETE',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (response.ok) {
+                    const row = document.getElementById(`patient-row-${selectedPatientId}`);
+                    if (row) {
+                        // Remove row from DOM and from cache
+                        row.remove();
+                        const index = allRows.findIndex(r => r.id === `patient-row-${selectedPatientId}`);
+                        if (index > -1) allRows.splice(index, 1);
+                    }
+                    showToast("Patient deleted successfully");
+                    closePatientDeleteModal();
+                    // Refresh pagination to update page if needed
+                    filterPatients();
+                } else {
+                    alert("Failed to delete. Try again.");
+                }
+            } catch (err) {
+                console.error("AJAX delete error:", err);
+                alert("Error deleting patient.");
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toastSuccess");
+            toast.textContent = message;
+            toast.classList.remove("hidden");
+
+            setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        // Filtering and pagination
+        const rowsPerPage = 5;
+        let currentPage = 1;
+        // Wait for DOM content loaded to ensure table exists before querying
+        // Moving initialization to window.onload as in original script to be safe
+        let tableBody;
+        let allRows = [];
+        let filteredRows = [];
+
+        function filterPatients() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            // Filter rows
+            filteredRows = allRows.filter(row => {
+                const cells = row.querySelectorAll('td');
+                return Array.from(cells).some(cell =>
+                    cell.textContent.toLowerCase().includes(searchTerm)
+                );
+            });
+
+            currentPage = 1;
+            paginate();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            filterPatients();
+            updateClearButtonVisibility();
+        }
+
+        function updateClearButtonVisibility() {
+            const input = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            // Logic for visibility toggle
+            if(input.value.trim() === '') {
+                 clearBtn.classList.add('hidden');
+            } else {
+                 clearBtn.classList.remove('hidden');
+            }
+        }
+
+        // Update visibility when typing
+        // Note: inline onkeyup handles filter, this listener handles the X button visibility
+        document.addEventListener("DOMContentLoaded", function() {
+             document.getElementById('searchInput').addEventListener('input', updateClearButtonVisibility);
+        });
+
+        function paginate() {
+            const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+
+            // Disable Prev on first page
+            document.getElementById('prevPageBtn').disabled = currentPage === 1;
+
+            // Calculate index where next page starts
+            const nextPageStartIndex = currentPage * rowsPerPage;
+            // How many rows remain for next page?
+            const nextPageRowCount = filteredRows.length - nextPageStartIndex;
+
+            // Disable Next if next page has 0 rows (no rows)
+            document.getElementById('nextPageBtn').disabled = nextPageRowCount <= 0;
+
+            // Show page info
+            document.getElementById('pageInfo').textContent =
+                totalPages === 0 ? "No records" : `Page ${currentPage} / ${totalPages}`;
+
+            // Hide all rows
+            allRows.forEach(row => (row.style.display = 'none'));
+
+            // Show current page rows only
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+            filteredRows.slice(start, end).forEach(row => (row.style.display = ''));
+        }
+
+        function changePage(newPage) {
+            const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+            // Ensure we can go back even if totalPages calculation seems off due to 0 results
+            if (newPage < 1) return;
+            // Allow going to next page only if valid (simplified check matching original logic intent)
+            // Original logic: if (newPage < 1 || newPage > totalPages) return;
+            // For safety with dynamic lists:
+            if (filteredRows.length > 0 && newPage > totalPages) return;
+
+            currentPage = newPage;
+            paginate();
+        }
+
+        // Initial load
+        window.onload = () => {
+            tableBody = document.getElementById('patientsTableBody');
+            allRows = Array.from(tableBody.querySelectorAll('.patient-row'));
+            filteredRows = allRows;
+
+            // Re-initialize Lucide icons if available
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+
+            filterPatients();
+        };
+    </script>
+}

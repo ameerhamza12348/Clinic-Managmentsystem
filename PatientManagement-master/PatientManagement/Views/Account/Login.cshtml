@@ -1,0 +1,132 @@
+﻿@model PatientManagement.Models.LoginViewModel
+
+<div class="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-950 selection:bg-cyan-500 selection:text-white">
+
+    <div class="absolute inset-0 w-full h-full pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-purple-600/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob"></div>
+        <div class="absolute top-[20%] right-[-10%] w-96 h-96 bg-cyan-600/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-10%] left-[20%] w-96 h-96 bg-blue-600/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-4000"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-md p-8 sm:p-10">
+
+        <div class="absolute inset-0 bg-white/5 backdrop-blur-2xl rounded-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]"></div>
+
+        <div class="relative z-20">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 mb-6 shadow-lg shadow-cyan-500/20 ring-1 ring-white/20">
+                    <i data-lucide="stethoscope" class="w-8 h-8 text-white"></i>
+                </div>
+                <h2 class="text-3xl font-bold tracking-tight text-white">
+                    Doctor <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">Portal</span>
+                </h2>
+                <p class="text-slate-400 text-sm mt-2 tracking-wide uppercase font-medium">Secure Access Verification</p>
+            </div>
+
+            <form asp-action="Login" method="post" class="space-y-6">
+
+                <div class="group">
+                    <label class="block mb-2 text-xs font-bold text-cyan-300/80 uppercase tracking-widest ml-1">Email</label>
+                    <div class="relative transition-all duration-300 focus-within:transform focus-within:scale-[1.02]">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="mail" class="h-5 w-5 text-slate-400 group-focus-within:text-cyan-400 transition-colors"></i>
+                        </div>
+                        <input asp-for="Email"
+                               placeholder="doctor@hospital.com"
+                               class="w-full bg-slate-900/50 border border-slate-700 text-white placeholder-slate-500 text-sm rounded-xl focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 block pl-12 p-3.5 transition-all duration-300 backdrop-blur-sm" />
+                    </div>
+                    <span asp-validation-for="Email" class="block mt-1 text-xs text-rose-400 font-medium pl-1"></span>
+                </div>
+
+                <div class="group">
+                    <label class="block mb-2 text-xs font-bold text-cyan-300/80 uppercase tracking-widest ml-1">Password</label>
+                    <div class="relative transition-all duration-300 focus-within:transform focus-within:scale-[1.02]">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="lock" class="h-5 w-5 text-slate-400 group-focus-within:text-cyan-400 transition-colors"></i>
+                        </div>
+
+                        <input asp-for="Password"
+                               type="password"
+                               id="passwordInput"
+                               placeholder="••••••••"
+                               class="w-full bg-slate-900/50 border border-slate-700 text-white placeholder-slate-500 text-sm rounded-xl focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 block pl-12 pr-12 p-3.5 transition-all duration-300 backdrop-blur-sm shadow-inner" />
+
+                        <button type="button"
+                                onclick="togglePasswordVisibility()"
+                                class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-white cursor-pointer transition-colors focus:outline-none z-20">
+                            <i id="togglePasswordIcon" data-lucide="eye" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="block mt-1 text-xs text-rose-400 font-medium pl-1"></span>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit"
+                            class="group relative w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-bold rounded-xl text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 focus:ring-offset-slate-900 shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_30px_rgba(6,182,212,0.5)] transition-all duration-300 transform hover:-translate-y-0.5 overflow-hidden">
+
+                        <div class="absolute top-0 left-0 w-full h-full bg-white/20 transform -skew-x-12 -translate-x-full transition-transform duration-700 group-hover:translate-x-full"></div>
+
+                        <span class="relative flex items-center gap-2">
+                            Authenticate Access
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        @@keyframes blob {
+            0% {
+                transform: translate(0px, 0px) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -50px) scale(1.1);
+            }
+
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+
+            100% {
+                transform: translate(0px, 0px) scale(1);
+            }
+        }
+
+        .animate-blob {
+            animation: blob 7s infinite;
+        }
+
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+
+        .animation-delay-4000 {
+            animation-delay: 4s;
+        }
+    </style>
+
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('passwordInput');
+            const icon = document.getElementById('togglePasswordIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                passwordInput.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+
+            // Safety check for Lucide
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+    </script>
+}
